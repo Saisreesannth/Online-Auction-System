@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <span class="badge {{ item['status'] }}">{{ item['status']|upper }}</span>
+    <h2>{{ item['title'] }}</h2>
+    <p style="margin: 1rem 0;">{{ item['description'] }}</p>
+    <p><strong>Seller:</strong> {{ item['seller_name'] }}</p>
+    <p><strong>Starting Bid:</strong> ${{ "%.2f"|format(item['starting_bid']) }}</p>
+    <p class="price">Current Highest Bid: ${{ "%.2f"|format(item['current_bid']) }}</p>
+    <p><strong>Auction Ends:</strong> {{ item['end_time'] }}</p>
+
+    {% if item['status'] == 'active' %}
+        <hr style="margin: 1.5rem 0; border: 0; border-top: 1px solid #e2e8f0;">
+        {% if session.get('user_id') %}
+            {% if session.get('user_id') != item['seller_id'] %}
+                <form method="POST" style="max-width: 350px;">
+                    <div class="form-group">
+                        <label for="bid_amount">Your Bid Amount ($)</label>
+                        <input type="number" id="bid_amount" name="bid_amount"
+                               step="0.01" min="{{ item['current_bid'] + 0.01 }}" required>
+                    </div>
+                    <button type="submit" class="btn">Place Bid</button>
+                </form>
+            {% else %}
+                <p><em>You are the seller of this item.</em></p>
+            {% endif %}
+        {% else %}
+            <p><a href="{{ url_for('login') }}">Log in</a> to place a bid on this item.</p>
+        {% endif %}
+    {% else %}
+        <div class="flash success" style="margin-top: 1.5rem;">
+            <strong>Auction Ended!</strong>
+            {% if item['winner_name'] %}
+                Winner: <strong>{{ item['winner_name'] }}</strong> with a winning bid of ${{ "%.2f"|format(item['current_bid']) }}.
+            {% else %}
+                This item closed with no bids.
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+<h3 style="margin-top: 2rem;">Bid History</h3>
+{% if bids %}
+    <table>
+        <thead>
+            <tr>
+                <th>Bidder</th>
+                <th>Bid Amount</th>
+                <th>Time Placed</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for bid in bids %}
+            <tr>
+                <td>{{ bid['username'] }}</td>
+                <td>${{ "%.2f"|format(bid['amount']) }}</td>
+                <td>{{ bid['timestamp'] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p style="margin-top: 0.5rem;">No bids have been placed yet.</p>
+{% endif %}
+{% endblock %}

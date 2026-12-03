@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Available Auction Items</h2>
+
+{% if items %}
+    <div class="grid">
+        {% for item in items %}
+        <div class="card">
+            <div>
+                <span class="badge {{ item['status'] }}">{{ item['status']|upper }}</span>
+                <h3>{{ item['title'] }}</h3>
+                <p>{{ item['description'][:100] }}{% if item['description']|length > 100 %}...{% endif %}</p>
+                <p class="price">Current Bid: ${{ "%.2f"|format(item['current_bid']) }}</p>
+                <p><small>Seller: {{ item['seller_name'] }}</small></p>
+                <p><small>Ends: {{ item['end_time'] }}</small></p>
+
+                {% if item['status'] == 'closed' %}
+                    <p style="margin-top: 0.5rem; color: #b91c1c; font-weight: bold;">
+                        Winner: {{ item['winner_name'] if item['winner_name'] else 'No bids placed' }}
+                    </p>
+                {% endif %}
+            </div>
+            <a href="{{ url_for('item_detail', item_id=item['id']) }}" class="btn">View & Bid</a>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p style="margin-top: 1rem;">No auction items available yet. Be the first to list one!</p>
+{% endif %}
+{% endblock %}

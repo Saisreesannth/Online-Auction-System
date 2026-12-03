@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="form-box">
+    <h2>List a New Auction Item</h2>
+    <form method="POST">
+        <div class="form-group">
+            <label for="title">Product Title</label>
+            <input type="text" id="title" name="title" required>
+        </div>
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="4" required></textarea>
+        </div>
+        <div class="form-group">
+            <label for="starting_bid">Starting Bid ($)</label>
+            <input type="number" id="starting_bid" name="starting_bid" step="0.01" min="1" required>
+        </div>
+        <div class="form-group">
+            <label for="duration">Auction Duration</label>
+            <select id="duration" name="duration">
+                <option value="2">2 Minutes (Quick Demo)</option>
+                <option value="15">15 Minutes</option>
+                <option value="60">1 Hour</option>
+                <option value="1440">24 Hours</option>
+            </select>
+        </div>
+        <button type="submit" class="btn" style="width: 100%;">Start Auction</button>
+    </form>
+</div>
+{% endblock %}
